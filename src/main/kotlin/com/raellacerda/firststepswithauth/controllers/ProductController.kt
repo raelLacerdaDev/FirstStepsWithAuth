@@ -4,6 +4,7 @@ import com.raellacerda.firststepswithauth.dtos.ProductDto
 
 import com.raellacerda.firststepswithauth.services.ProductService
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -24,12 +25,16 @@ class ProductController(
         val result = productService.findAll()
         return ResponseEntity.ok().body(result)
     }
+
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_OPERATOR')")
     @GetMapping("/{id}")
     fun findById(@PathVariable id: Long): ResponseEntity<ProductDto> {
         val result = productService.findById(id)
         return ResponseEntity.ok().body(result)
     }
 
+
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping
     fun insert(@RequestBody dto: ProductDto): ResponseEntity<ProductDto> {
         val result = productService.save(dto)
